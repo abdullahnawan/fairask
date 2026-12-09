@@ -1,0 +1,16 @@
+# Free web service for the FairAsk FastAPI API.
+# Models and processed tables are downloaded from a private Vercel Blob store
+# on each cold start (Free instances have no persistent disk).
+services:
+  - type: web
+    name: fairask-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python api/fetch_data.py && uvicorn main:app --app-dir api --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: BLOB_READ_WRITE_TOKEN
+        sync: false
+      - key: PYTHON_VERSION
+        value: "3.12.10"
