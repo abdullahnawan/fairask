@@ -56,7 +56,7 @@ export default function ListingForm({ form, options, busy, onChange, onSubmit }:
           </label>
         )}
         <label>
-          TRREB market area (GTA)
+          Market area (optional)
           <select value={form.district} onChange={(e) => set("district")(e.target.value)}>
             <option value="">Use the city</option>
             {options.districts.map((d) => <option key={d}>{d}</option>)}
@@ -69,13 +69,13 @@ export default function ListingForm({ form, options, busy, onChange, onSubmit }:
           </select>
         </label>
         <div className="row">
-          {text("bedsAbove", "Bedrooms", "3", "numeric")}
-          {text("bedsBelow", "Below grade", "0", "numeric")}
+          {text("bedsAbove", "Bedrooms above ground", "3", "numeric")}
+          {text("bedsBelow", "Bedrooms in the basement", "0", "numeric")}
           {text("baths", "Bathrooms", "2")}
         </div>
         <div className="row">
-          {text("sqft", "Square feet", "1,500", "numeric")}
-          {text("lotSqft", "Lot (sq ft)", "4,000", "numeric")}
+          {text("sqft", "Living space (sq ft)", "1,500", "numeric")}
+          {text("lotSqft", "Lot size (sq ft)", "4,000", "numeric")}
         </div>
         <div className="row">
           {text("yearBuilt", "Year built", "1990", "numeric")}
@@ -115,20 +115,20 @@ export default function ListingForm({ form, options, busy, onChange, onSubmit }:
         <h2>Your purchase</h2>
         <div className="row">
           {text("ratePercent", "Mortgage rate (%)", "4.5")}
-          {text("amortization", "Amortization (years)", "25", "numeric")}
+          {text("amortization", "Mortgage length (years)", "25", "numeric")}
         </div>
-        {text("downPayment", "Down payment ($)", "minimum if blank")}
+        {text("downPayment", "Down payment ($)", "uses the legal minimum if blank")}
         <label className="check">
           <input type="checkbox" checked={form.firstTime} onChange={(e) => set("firstTime")(e.target.checked)} />
           First-time buyer
         </label>
         <div className="row">
-          {text("annualIncome", "Household income ($/yr)", "for the stress test")}
-          {text("annualPropertyTax", "Property tax ($/yr)")}
+          {text("annualIncome", "Household income ($/year)", "needed for the bank stress test")}
+          {text("annualPropertyTax", "Property tax ($/year)")}
         </div>
         <div className="row">
-          {text("condoFees", "Condo fees ($/mo)")}
-          {text("rent", "Expected rent ($/mo)", "CMHC average if blank")}
+          {text("condoFees", "Condo fees ($/month)")}
+          {text("rent", "Expected rent ($/month)", "uses an area average if blank")}
         </div>
       </section>
 

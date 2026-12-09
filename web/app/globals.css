@@ -22,6 +22,8 @@
   --band-fair: #1c3326;
   --band-ask: #e0a080;
   --butter: #f8f1dc;
+  --placeholder: #9bb5a6;
+  --label: #2a4234;
 }
 
 * { box-sizing: border-box; }
@@ -66,30 +68,36 @@ main.wrap.solo { max-width: 720px; }
 .sheet > section:first-child,
 .report .block:first-child { border-top: 0; }
 
-h2 { margin: 0 0 12px; font-size: 0.95rem; font-weight: 650; }
+h2 { margin: 0 0 14px; font-size: 1.05rem; font-weight: 650; }
 
-label { display: block; margin: 0 0 10px; font-size: 0.8rem; color: var(--muted); }
-label.check { display: flex; gap: 8px; align-items: center; margin: 4px 0 12px; color: var(--text); font-size: 0.9rem; }
+label { display: block; margin: 0 0 14px; font-size: 0.95rem; font-weight: 600; color: var(--label); }
+label.check { display: flex; gap: 8px; align-items: center; margin: 6px 0 14px; color: var(--text); font-size: 0.95rem; font-weight: 500; }
 
 input, select, textarea {
   display: block;
   width: 100%;
-  margin-top: 4px;
-  padding: 7px 8px;
+  margin-top: 6px;
+  padding: 12px 12px;
   font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--text);
   background: var(--field);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 6px;
 }
 label.check input { width: auto; margin: 0; }
-input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; }
+input::placeholder, textarea::placeholder { color: var(--placeholder); opacity: 1; font-weight: 400; }
+input:not(:placeholder-shown), textarea:not(:placeholder-shown) {
+  border-color: #b7d0bf;
+  background: #fff;
+}
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
-.row { display: grid; gap: 10px 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.row { display: grid; gap: 12px 14px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
 
 button, .file-button {
@@ -101,8 +109,9 @@ button, .file-button {
 }
 button.primary {
   display: block;
-  margin-top: 8px;
-  padding: 10px 16px;
+  margin-top: 12px;
+  padding: 14px 18px;
+  font-size: 1.05rem;
   color: var(--accent-ink);
   background: var(--accent);
   border: 0;
@@ -144,21 +153,37 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .band .key.fair { background: var(--band-fair); }
 .band .key.asking { background: var(--band-ask); }
 .band .note { border-left-color: #e7c98a; color: var(--band-text); }
+.band .status { margin: 0 0 6px; font-size: 1.35rem; }
+.band .kicker { margin: 14px 0 0; }
+.band .figure { margin: 2px 0 0; }
+.band .detail-math { margin: 0 0 4px; }
 
-.kicker { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.kicker { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .figure { margin: 0; font-size: 3rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
 .status { margin: 8px 0 0; font-size: 0.95rem; font-weight: 650; }
 .status.great-deal { color: var(--great); }
 .status.good { color: var(--good); }
 .status.fair { color: var(--fair); }
 .status.overpriced { color: var(--over); }
-.lead { margin: 4px 0 0; }
+.lead { margin: 4px 0 0; max-width: 36rem; }
 
-.range { position: relative; height: 6px; margin: 22px 8px 8px; background: var(--track); border-radius: 3px; }
-.marker { position: absolute; top: -6px; width: 2px; height: 18px; border-radius: 1px; transform: translateX(-50%); }
+button.text-toggle {
+  margin-top: 12px;
+  padding: 0;
+  color: var(--accent-ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.range { position: relative; height: 8px; margin: 22px 8px 8px; background: var(--track); border-radius: 3px; }
+.marker { position: absolute; top: -6px; width: 3px; height: 20px; border-radius: 1px; transform: translateX(-50%); }
 .marker.fair { background: var(--text); }
 .marker.asking { background: var(--accent); }
-.range-labels { display: flex; justify-content: space-between; gap: 8px; margin: 0; color: var(--muted); font-size: 0.8rem; }
+.range-labels { display: flex; justify-content: space-between; gap: 8px; margin: 0; color: var(--muted); font-size: 0.85rem; }
 .key { display: inline-block; width: 2px; height: 10px; margin: 0 4px 0 8px; border-radius: 1px; vertical-align: middle; }
 .key.fair { background: var(--text); }
 .key.asking { background: var(--accent); }

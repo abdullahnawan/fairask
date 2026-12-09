@@ -11,6 +11,7 @@ export default function Home() {
   const [options, setOptions] = useState<Options | null>(null);
   const [form, setForm] = useState<Form>(emptyForm);
   const [report, setReport] = useState<{ report: Report; askingCents: number } | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -27,6 +28,7 @@ export default function Home() {
   async function submit() {
     setError(null);
     setReport(null);  // never leave the last listing's verdict next to a new error
+    setDetailsOpen(false);
     setBusy(true);
     try {
       const body = toRequest(form);
@@ -47,11 +49,18 @@ export default function Home() {
         </div>
       </header>
       <div aria-live="polite">
-        {report && <ReportSummary report={report.report} askingCents={report.askingCents} />}
+        {report && (
+          <ReportSummary
+            report={report.report}
+            askingCents={report.askingCents}
+            detailsOpen={detailsOpen}
+            onToggleDetails={() => setDetailsOpen((open) => !open)}
+          />
+        )}
       </div>
-      <main className={report ? "wrap" : "wrap solo"}>
+      <main className={report && detailsOpen ? "wrap" : "wrap solo"}>
         {error && <p className="error" role="alert">{error}</p>}
-        <div className={report ? "layout" : undefined}>
+        <div className={report && detailsOpen ? "layout" : undefined}>
           <div className="sheet">
             {options ? (
               <>
@@ -62,7 +71,7 @@ export default function Home() {
               !error && <p className="empty" aria-busy="true">Loading…</p>
             )}
           </div>
-          {report && (
+          {report && detailsOpen && (
             <div className="sheet">
               <ReportDetails report={report.report} />
             </div>
