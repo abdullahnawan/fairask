@@ -3,10 +3,17 @@
 Is the asking price fair? Paste a house listing from Waterloo Region or the GTA
 and FairAsk returns a fair value range, a verdict, and the top reasons behind it.
 
-**Status: working app (FastAPI + Next.js), run locally.** The valuation model
-is evaluated on GTA sales only; see `docs/model_card.md` for how, and what the
-numbers do not cover. Nothing has been measured in Waterloo Region, and the
-report says so on every Waterloo Region listing.
+**Live demo:** [fairask.vercel.app](https://fairask.vercel.app)  
+API: [fairask-api.onrender.com](https://fairask-api.onrender.com) (free tier; first
+request after idle can take about a minute).
+
+The valuation model is evaluated on GTA sales only; see `docs/model_card.md`.
+Nothing has been measured in Waterloo Region, and the report says so on every
+Waterloo Region listing.
+
+![The listing form](docs/screenshots/form.png)
+
+![A deal report for a Kitchener house](docs/screenshots/report.png)
 
 ## What it does
 

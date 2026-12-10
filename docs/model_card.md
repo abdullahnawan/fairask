@@ -1,7 +1,8 @@
-# Model card: FairAsk adjustment model (draft)
+# Model card: FairAsk adjustment model
 
-Status: **draft**, written at the end of Phase 3. Every number here comes from
+Status: **current**, the model the app serves. Every number here comes from
 `ml/results/2026-11-15_n16030_eval.json`, produced by `python ml/train.py`.
+Nothing below was re-estimated when this card was taken out of draft.
 
 ## What it does
 
@@ -65,7 +66,8 @@ furnace, not the house); the current model scores $118,332.
 ## Where these numbers do not apply
 
 * **This is GTA accuracy. Nothing has been measured in Waterloo Region**, the
-  product's main market. No free sold-price data exists there; see Phase 6.
+  product's main market. Local sold prices have not been added, so this card
+  does not claim any accuracy there. The report says so on those listings.
 * **Toronto sale months are assumed.** The source records none. Evidence puts the
   sales in 2018 to 2019, and every Toronto row is treated as June 2019. If that
   is wrong by a year, the benchmark the model compares against is off by roughly
