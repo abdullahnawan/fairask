@@ -63,7 +63,9 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`/api${path}`, init);
   } catch {
-    throw new Error("Can't reach the FairAsk server. Is the API running?");
+    throw new Error(
+      "Can't reach the FairAsk server. If you are on the live site, wait a minute and try again — the free API sleeps when idle.",
+    );
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null);

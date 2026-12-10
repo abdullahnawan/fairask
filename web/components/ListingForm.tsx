@@ -7,15 +7,17 @@ type Props = {
   form: Form;
   options: Options;
   busy: boolean;
+  waking?: boolean;
   onChange: (form: Form) => void;
   onSubmit: () => void;
+  onSample?: () => void;
 };
 
 const TYPE_LABELS: Record<string, string> = {
   detached: "Detached", semi_detached: "Semi-detached", townhouse: "Townhouse", condo_apartment: "Condo apartment",
 };
 
-export default function ListingForm({ form, options, busy, onChange, onSubmit }: Props) {
+export default function ListingForm({ form, options, busy, waking, onChange, onSubmit, onSample }: Props) {
   const set = <K extends keyof Form>(key: K) => (value: Form[K]) => onChange({ ...form, [key]: value });
 
   const text = (key: keyof Form, label: string, hint?: string, inputMode: "decimal" | "numeric" = "decimal") => (
@@ -132,7 +134,17 @@ export default function ListingForm({ form, options, busy, onChange, onSubmit }:
         </div>
       </section>
 
-      <button className="primary" type="submit" disabled={busy}>{busy ? "Evaluating…" : "Is it a fair price?"}</button>
+      <button className="primary" type="submit" disabled={busy}>
+        {busy ? (waking ? "Waking the server…" : "Evaluating…") : "Is it a fair price?"}
+      </button>
+      {waking && (
+        <p className="muted">First load after a quiet spell can take about a minute.</p>
+      )}
+      {onSample && !busy && (
+        <button type="button" className="secondary" onClick={onSample}>
+          Try a sample listing
+        </button>
+      )}
     </form>
   );
 }

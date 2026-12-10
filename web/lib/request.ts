@@ -37,6 +37,26 @@ export const emptyForm: Form = {
   annualIncome: "", annualPropertyTax: "", condoFees: "", rent: "",
 };
 
+/** A made-up Kitchener listing so recruiters can try the report without typing. */
+export const sampleForm: Form = {
+  ...emptyForm,
+  asking: "750000",
+  city: "Kitchener",
+  propertyType: "detached",
+  bedsAbove: "3",
+  bedsBelow: "0",
+  baths: "2",
+  sqft: "1800",
+  lotSqft: "4000",
+  yearBuilt: "1998",
+  parking: "2",
+  basement: "finished",
+  garage: true,
+  description: "Renovated kitchen, finished basement, attached garage, fenced yard.",
+  ratePercent: "4.5",
+  amortization: "25",
+};
+
 export class FormError extends Error {}
 
 function number(value: string, label: string): number | null {

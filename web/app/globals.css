@@ -109,6 +109,7 @@ button, .file-button {
 }
 button.primary {
   display: block;
+  width: 100%;
   margin-top: 12px;
   padding: 14px 18px;
   font-size: 1.05rem;
@@ -121,6 +122,12 @@ button.secondary, .file-button {
   color: var(--text);
   border: 1px solid var(--border);
 }
+form > button.secondary {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 16px;
+}
 button:disabled { opacity: 0.6; cursor: wait; }
 .file-button {
   display: inline-flex;
@@ -130,10 +137,6 @@ button:disabled { opacity: 0.6; cursor: wait; }
 }
 .file-button:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
 .file-button input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
-@media (max-width: 879px) {
-  button.primary { width: 100%; }
-}
-
 .muted { margin: 8px 0 0; color: var(--muted); font-size: 0.85rem; }
 .error { margin: 12px 0; color: var(--down); border: 1px solid var(--down); border-radius: 4px; padding: 10px 12px; }
 .note { margin: 12px 0 0; font-size: 0.85rem; border-left: 3px solid #e7c98a; background: var(--butter); padding: 8px 10px; }

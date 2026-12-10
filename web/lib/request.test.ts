@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyForm, FormError, toRequest } from "./request";
+import { emptyForm, FormError, sampleForm, toRequest } from "./request";
 
 const filled = {
   ...emptyForm, asking: "$899,900", bedsAbove: "3", baths: "2.5", ratePercent: "4.5",
@@ -39,5 +39,11 @@ describe("toRequest", () => {
   it("names the field that is missing or wrong", () => {
     expect(() => toRequest({ ...filled, asking: "" })).toThrow(new FormError("Asking price is required."));
     expect(() => toRequest({ ...filled, baths: "two" })).toThrow("Bathrooms must be a positive number.");
+  });
+
+  it("accepts the sample listing without FormError", () => {
+    const body = toRequest(sampleForm);
+    expect(body.asking_cents).toBe(75_000_000);
+    expect(body.city).toBe("Kitchener");
   });
 });

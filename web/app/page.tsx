@@ -5,7 +5,7 @@ import ListingForm from "@/components/ListingForm";
 import PasteImport from "@/components/PasteImport";
 import { ReportDetails, ReportSummary } from "@/components/ReportView";
 import { evaluate, getOptions, type Options, type Report } from "@/lib/api";
-import { emptyForm, toRequest, type Form } from "@/lib/request";
+import { emptyForm, sampleForm, toRequest, type Form } from "@/lib/request";
 
 export default function Home() {
   const [options, setOptions] = useState<Options | null>(null);
@@ -14,6 +14,7 @@ export default function Home() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [waking, setWaking] = useState(false);
 
   useEffect(() => {
     getOptions().then(setOptions, (e: Error) => setError(e.message));
@@ -24,6 +25,15 @@ export default function Home() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById("report")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }, [report]);
+
+  useEffect(() => {
+    if (!busy) {
+      setWaking(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setWaking(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, [busy]);
 
   async function submit() {
     setError(null);
@@ -65,7 +75,20 @@ export default function Home() {
             {options ? (
               <>
                 <PasteImport cities={options.cities} onParsed={(fields) => setForm((f) => ({ ...f, ...fields }))} />
-                <ListingForm form={form} options={options} busy={busy} onChange={setForm} onSubmit={submit} />
+                <ListingForm
+                  form={form}
+                  options={options}
+                  busy={busy}
+                  waking={waking}
+                  onChange={setForm}
+                  onSubmit={submit}
+                  onSample={() => {
+                    setForm(sampleForm);
+                    setError(null);
+                    setReport(null);
+                    setDetailsOpen(false);
+                  }}
+                />
               </>
             ) : (
               !error && <p className="empty" aria-busy="true">Loading…</p>
