@@ -94,3 +94,15 @@ def test_twenty_percent_down_has_no_insurance() -> None:
 ])
 def test_bad_input_is_a_422(bad: dict) -> None:
     assert post(**bad).status_code == 422
+
+
+def test_no_location_gives_the_local_benchmark() -> None:
+    valuation = post(city="Kitchener", neighbourhood=None, district=None).json()["valuation"]
+    assert valuation["fair_cents"] == valuation["benchmark_cents"]
+    assert valuation["low_cents"] < valuation["fair_cents"] < valuation["high_cents"]
+    assert valuation["reasons"] == []
+
+
+def test_brampton_still_uses_the_model_without_a_location() -> None:
+    valuation = post(city="Brampton", neighbourhood=None, district=None).json()["valuation"]
+    assert valuation["reasons"]

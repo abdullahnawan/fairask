@@ -83,7 +83,8 @@ export function ReportDetails({ report }: { report: Report }) {
           ))}
         </ul>
         <p className="muted">
-          Compared with a typical home in this market ({money(v.benchmark_cents)} in {v.benchmark_month}).
+          {v.reasons.length ? "Compared with" : "This is the benchmark price of"} a typical home in this
+          market ({money(v.benchmark_cents)} in {v.benchmark_month}).
           {report.price_per_sqft_cents !== null && report.fair_per_sqft_cents !== null &&
             ` Asking ${money(report.price_per_sqft_cents)}/sq ft against fair ${money(report.fair_per_sqft_cents)}/sq ft.`}
         </p>

@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from context import area_market, hpi_context, red_flags
 from finance import cmhc_premium, land_transfer_tax, minimum_down_payment, monthly_payment, stress_test
 from investor import cmhc_rent, investor_view
-from valuation import SQFT_PER_M2, value
+from valuation import SQFT_PER_M2, benchmark_only, value
 from verdict import verdict
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ml"))
@@ -144,7 +144,11 @@ def evaluate(listing: Listing) -> dict:
     hpi, trreb, rents = tables()
     region = CITY_REGION[listing.city]
     asking = listing.asking_cents
-    valuation = value(model_features(listing, region), hpi)
+    # Training sales without coordinates were all in Brampton, so anywhere else a
+    # missing location must not be read as a Brampton address.
+    blind = location(listing)[0] is None and listing.city != "Brampton"
+    valuation = (benchmark_only(hpi, region, listing.property_type) if blind
+                 else value(model_features(listing, region), hpi))
     deal = verdict(asking, valuation.low_cents, valuation.fair_cents, valuation.high_cents)
     area = listing.district or ("City of Toronto" if listing.city == "Toronto" else listing.city)
     market = area_market(trreb, area)
@@ -171,13 +175,12 @@ def evaluate(listing: Listing) -> dict:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
     notes = []
-    # Training sales without coordinates were all in Brampton, so elsewhere a
-    # missing location drags the estimate towards Brampton prices.
-    if location(listing)[0] is None and listing.city != "Brampton":
-        notes.append(f"No location for this {listing.city} home, so the model cannot use the "
-                     f"strongest feature and the estimate is less reliable."
+    if blind:
+        notes.append(f"No location for this {listing.city} home, so the estimate is the local "
+                     f"benchmark for this home type. Size and condition are not counted, and "
+                     f"the range is wide. Accuracy for a single home has not been measured."
                      + (" Pick a neighbourhood to fix this." if listing.city == "Toronto" else ""))
-    if region not in TRAINED_REGIONS:
+    if region not in TRAINED_REGIONS and not blind:
         notes.append(f"The model was trained and tested on GTA sales only. Its accuracy in "
                      f"{listing.city} has not been measured.")
     return {

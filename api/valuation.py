@@ -24,6 +24,10 @@ from adjust import HPI_TYPE  # noqa: E402
 from explain import MODELS, contributions, load, prepare  # noqa: E402
 
 SQFT_PER_M2 = 10.7639
+# Without a location the range is the benchmark +/- this (log space): the spread that
+# holds 8 in 10 Toronto sales around their typical price, about 3 in 4 around the benchmark.
+NO_LOCATION_HALF_WIDTH = {"detached": 0.54, "semi_detached": 0.38,
+                          "townhouse": 0.47, "condo_apartment": 0.41}
 
 FLAG_LABELS = {
     "basement_finished": "Finished basement",
@@ -91,6 +95,16 @@ def benchmark_now(hpi: pd.DataFrame, region: str, property_type: str) -> tuple[f
         raise KeyError(f"no HPI series for {region} / {crea_type}")
     latest = series.sort_values("month").iloc[-1]
     return float(latest["benchmark_price"]), f"{pd.Timestamp(latest['month']):%Y-%m}"
+
+
+def benchmark_only(hpi: pd.DataFrame, region: str, property_type: str) -> Valuation:
+    """For a listing with no location. The model was only blind to location on Brampton
+    sales, so it would price the home as a Brampton one; the local benchmark does not."""
+    benchmark, month = benchmark_now(hpi, region, property_type)
+    spread = np.exp(NO_LOCATION_HALF_WIDTH[property_type])
+    cents = round(benchmark) * 100
+    return Valuation(cents, month, cents, round(benchmark / spread) * 100,
+                     round(benchmark * spread) * 100, reasons=[])
 
 
 def value(listing: dict, hpi: pd.DataFrame, top: int = 5) -> Valuation:
