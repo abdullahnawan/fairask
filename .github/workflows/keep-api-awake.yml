@@ -1,0 +1,17 @@
+# Render's free plan sleeps the API after 15 idle minutes and takes over a minute to wake.
+# shortcut: GitHub can run schedules late and pauses them after 60 days without a commit;
+# move to an uptime monitor or a paid instance if visitors still hit a cold start.
+name: Keep API awake
+
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --fail --silent --show-error --max-time 150 --retry 2 https://fairask-api.onrender.com/health

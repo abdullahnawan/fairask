@@ -27,13 +27,13 @@ export default function Home() {
   }, [report]);
 
   useEffect(() => {
-    if (!busy) {
+    if (!busy && options) {
       setWaking(false);
       return;
     }
     const timer = window.setTimeout(() => setWaking(true), 2500);
     return () => window.clearTimeout(timer);
-  }, [busy]);
+  }, [busy, options]);
 
   async function submit() {
     setError(null);
@@ -91,7 +91,9 @@ export default function Home() {
                 />
               </>
             ) : (
-              !error && <p className="empty" aria-busy="true">Loading…</p>
+              !error && <p className="empty" aria-busy="true">
+                {waking ? "Waking the server up. This can take a minute or two." : "Loading…"}
+              </p>
             )}
           </div>
           {report && detailsOpen && (
