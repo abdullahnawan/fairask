@@ -24,6 +24,9 @@ from adjust import HPI_TYPE  # noqa: E402
 from explain import MODELS, contributions, load, prepare  # noqa: E402
 
 SQFT_PER_M2 = 10.7639
+# Extra log-space width when there is no location: on held-out Toronto sales with
+# location hidden this brings the range back to holding 8 in 10 prices (without it, 56%).
+NO_LOCATION_MARGIN = 0.20
 
 FLAG_LABELS = {
     "basement_finished": "Finished basement",
@@ -93,22 +96,46 @@ def benchmark_now(hpi: pd.DataFrame, region: str, property_type: str) -> tuple[f
     return float(latest["benchmark_price"]), f"{pd.Timestamp(latest['month']):%Y-%m}"
 
 
-def value(listing: dict, hpi: pd.DataFrame, top: int = 5) -> Valuation:
-    """listing holds the model's features by name; missing ones are unknown."""
+def value(listing: dict, hpi: pd.DataFrame, top: int = 5,
+          typical: dict | None = None) -> Valuation:
+    """listing holds the model's features by name; missing ones are unknown.
+
+    Pass `typical` (a typical home of this type) when there is no location. The
+    model was only ever blind to location on Brampton sales, so its raw output
+    would price the home as a Brampton one. Instead the local benchmark stands
+    for the typical home, and the model supplies only the difference between it
+    and this one, over the details the listing gives.
+    """
     booster, low_model, high_model, spec = models()
     benchmark, month = benchmark_now(hpi, listing["region"], listing["property_type"])
     # None -> NaN so LightGBM reads "unknown"; an untrained region is unknown too.
     row = {k: np.nan if v is None else v for k, v in listing.items()}
     if row["region"] not in spec["categories"]["region"]:
         row["region"] = np.nan
+    if typical is not None:
+        row.update(region=np.nan, lat=np.nan, long=np.nan)
     X = prepare(pd.DataFrame([row]), spec)
     margin = spec["range_margin_log"]
-    log_fair = float(booster.predict(X)[0])
-    log_low = min(float(low_model.predict(X)[0]) - margin, log_fair)    # quantiles can cross
-    log_high = max(float(high_model.predict(X)[0]) + margin, log_fair)
+    point = float(booster.predict(X)[0])
+    log_fair = point
+    table = contributions(booster, X, benchmark, top=len(X.columns))
+    if typical is not None:
+        reference = {k: typical[k] if k in typical and listing.get(k) is not None else v
+                     for k, v in row.items()}
+        R = prepare(pd.DataFrame([reference]), spec)
+        log_fair = point - float(booster.predict(R)[0])
+        margin += NO_LOCATION_MARGIN
+        base = contributions(booster, R, benchmark, top=len(R.columns)).set_index("feature")["shap"]
+        given = [k for k in typical if listing.get(k) is not None]
+        phi = table.set_index("feature")["shap"].sub(base, fill_value=0).reindex(given).fillna(0)
+        phi = phi[phi != 0]
+        table = pd.DataFrame({"feature": phi.index, "value": [row[k] for k in phi.index],
+                              "shap": phi.to_numpy()})
+    # Quantiles can cross, so neither end may pass the estimate.
+    log_low = log_fair + min(float(low_model.predict(X)[0]) - point, 0) - margin
+    log_high = log_fair + max(float(high_model.predict(X)[0]) - point, 0) + margin
     fair = benchmark * np.exp(log_fair)
 
-    table = contributions(booster, X, benchmark, top=len(X.columns))
     table["text"] = [describe(f, v) for f, v in zip(table["feature"], table["value"])]
     # Contributions add in log space, so grouped ones (lat + long) are summed there.
     grouped = table.groupby("text", sort=False)["shap"].sum()

@@ -94,3 +94,19 @@ def test_twenty_percent_down_has_no_insurance() -> None:
 ])
 def test_bad_input_is_a_422(bad: dict) -> None:
     assert post(**bad).status_code == 422
+
+
+def test_no_location_and_no_details_gives_the_local_benchmark() -> None:
+    body = post(city="Kitchener", neighbourhood=None, district=None, sqft=None,
+                lot_sqft=None, year_built=None, parking=None, basement=None,
+                garage=None, description="", beds_above=3, beds_below=0, baths=2).json()
+    valuation = body["valuation"]
+    assert 0.8 < valuation["fair_cents"] / valuation["benchmark_cents"] < 1.2
+    assert valuation["low_cents"] < valuation["fair_cents"] < valuation["high_cents"]
+    assert "Location" not in [r["text"] for r in valuation["reasons"]]
+
+
+def test_a_bigger_home_without_location_is_worth_more() -> None:
+    small = post(city="Waterloo", neighbourhood=None, district=None, sqft=900).json()
+    large = post(city="Waterloo", neighbourhood=None, district=None, sqft=2600).json()
+    assert large["valuation"]["fair_cents"] > small["valuation"]["fair_cents"]

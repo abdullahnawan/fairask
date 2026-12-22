@@ -97,6 +97,18 @@ def neighbourhoods() -> pd.DataFrame:
     return table[table["source"] == "toronto"].groupby("district")[["lat", "long"]].median()
 
 
+@lru_cache(maxsize=1)
+def typical_homes() -> dict[str, dict]:
+    """Median training home of each property type, location left out."""
+    table = pd.read_csv(PROCESSED / "model_table.csv")
+    medians = table.groupby("property_type").median(numeric_only=True)
+    keys = ["beds_above", "beds_below", "baths", "sqft_mid", "footprint_m2", "parking",
+            "lot_area_m2", "year_built", *FLAGS]
+    return {kind: {k: bool(row[k] >= 0.5) if k in FLAGS else float(row[k])
+                   for k in keys if k in row.index}
+            for kind, row in medians.iterrows()}
+
+
 def location(listing: Listing) -> tuple[float | None, float | None]:
     if listing.city == "Toronto" and listing.neighbourhood in neighbourhoods().index:
         lat, long = neighbourhoods().loc[listing.neighbourhood]
@@ -144,7 +156,11 @@ def evaluate(listing: Listing) -> dict:
     hpi, trreb, rents = tables()
     region = CITY_REGION[listing.city]
     asking = listing.asking_cents
-    valuation = value(model_features(listing, region), hpi)
+    # Training sales without coordinates were all in Brampton, so anywhere else a
+    # missing location must not be read as a Brampton address.
+    blind = location(listing)[0] is None and listing.city != "Brampton"
+    valuation = value(model_features(listing, region), hpi,
+                      typical=typical_homes()[listing.property_type] if blind else None)
     deal = verdict(asking, valuation.low_cents, valuation.fair_cents, valuation.high_cents)
     area = listing.district or ("City of Toronto" if listing.city == "Toronto" else listing.city)
     market = area_market(trreb, area)
@@ -171,11 +187,10 @@ def evaluate(listing: Listing) -> dict:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
     notes = []
-    # Training sales without coordinates were all in Brampton, so elsewhere a
-    # missing location drags the estimate towards Brampton prices.
-    if location(listing)[0] is None and listing.city != "Brampton":
-        notes.append(f"No location for this {listing.city} home, so the model cannot use the "
-                     f"strongest feature and the estimate is less reliable."
+    if blind:
+        notes.append(f"No location for this {listing.city} home, so the estimate starts from "
+                     f"the local benchmark and adjusts only for the details given. It is less "
+                     f"reliable, so the range is wider."
                      + (" Pick a neighbourhood to fix this." if listing.city == "Toronto" else ""))
     if region not in TRAINED_REGIONS:
         notes.append(f"The model was trained and tested on GTA sales only. Its accuracy in "
